@@ -9,7 +9,11 @@ with sync_playwright() as p:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.goto("http://127.0.0.1:3000")
     
-    page.get_by_role("textbox",name="GitHub repository").fill("https://github.com/demo/sample?utm_source=chatgpt.com")
+    field = page.get_by_role("textbox",name="GitHub repository")
+    field.fill("rtetqt")
+    assert field.evaluate("el => !el.spellcheck && getComputedStyle(el).outlineStyle === 'none' && el.parentNode.matches(':focus-within')")
+    expect(page.get_by_role("button",name="Connect",exact=True)).to_be_disabled()
+    field.fill("https://github.com/demo/sample?utm_source=chatgpt.com")
     page.get_by_role("button",name="Connect",exact=True).click()
     expect(page.get_by_text("First text",exact=False)).to_be_visible(timeout=30000)
     expect(page.get_by_text("Demo shop",exact=True)).to_be_visible()

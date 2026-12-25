@@ -2,11 +2,11 @@
 
 Ask where a feature lives, inspect the evidence and get a guide to implementing a similar feature in your own project.
 
-[Watch the 40-second walkthrough](docs/RepoMind-Walkthrough.mp4) · [Windows setup](docs/LOCAL.md) · [Publish your demo](docs/DEPLOY.md)
+[Watch the 31-second walkthrough](docs/RepoMind-31s.mp4) · [Windows setup](docs/LOCAL.md) · [Publish your demo](docs/DEPLOY.md)
 
-Open frontend/public/demo.html in a browser for four prepared examples using RepoMind's own source. The walkthrough works offline and does not call a model.
+The video uses simulated responses to demonstrate the interface. Open frontend/public/demo.html in a browser for four prepared examples using RepoMind's own source. The guided demo works offline and does not call a model.
 
-![RepoMind chat with test data](docs/ui-preview.png)
+![RepoMind repository explorer](docs/ui-preview.png)
 
 ## Try it locally
 

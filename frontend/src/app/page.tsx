@@ -180,7 +180,7 @@ export default function Page(){
  function deleteChat(id:string){setChats(old=>old.filter(c=>c.id!==id));if(active===id)reset()}
  async function copy(text:string,i:number){try{await navigator.clipboard.writeText(text);setCopied(i)}catch{setError('Clipboard unavailable. Select the answer to copy it.')}}
  const fileGroups=project?.paths.filter(p=>p.toLowerCase().includes(filter.toLowerCase())).reduce<Record<string,string[]>>((acc,p)=>{const d=p.includes('/')?p.slice(0,p.lastIndexOf('/')):'Root';(acc[d]??=[]).push(p);return acc},Object.create(null))||{}
- return <main className={(side?'show-left ':'')+(explorer?'show-right':'')}>
+ return <main className={(project?'':'landing ')+(side?'show-left ':'')+(explorer?'show-right':'')}>
  <button className="shade" aria-label="Close panels" onClick={()=>{setSide(false);setExplorer(false)}}/>
  <aside className="left">
   <div className="brand"><i><Layers/></i><div>RepoMind<span>Codebase intelligence</span></div></div>
@@ -197,17 +197,18 @@ export default function Page(){
   <div className="model row"><span className="status-dot"/><Cpu/><div>{cloud?'Groq':'Qwen 2.5 Coder'}<small>{cloud?'Cloud demo':(guide?'Guide · 3B':profileNames[profile])+' · Local'}</small></div></div>
  </aside>
  <section className="workspace">
-  <header><button className="icon" aria-label="Toggle conversations" onClick={()=>setSide(!side)}><PanelLeft/></button>
-   <span className="crumb">{project?.repository||'Workspace'}</span><ChevronRight/><span>{project?'Chat':'Connect'}</span>
-   {project&&<><span className="indexed"><span className="status-dot"/>Indexed</span><button className="icon" aria-label="Toggle files" onClick={()=>setExplorer(!explorer)}><PanelRight/></button></>}
+  <header>{!project&&<div className="wordmark"><Layers/>RepoMind</div>}
+   <button className="icon" aria-label="Toggle conversations" onClick={()=>setSide(!side)}>{project?<PanelLeft/>:<History/>}</button>
+   {project?<><span className="crumb">{project.repository}</span><ChevronRight/><span>Chat</span>
+   <span className="indexed"><span className="status-dot"/>Indexed</span><button className="icon" aria-label="Toggle files" onClick={()=>setExplorer(!explorer)}><PanelRight/></button></>:<a className="glass" href="/demo.html">Guided demo <ArrowRight/></a>}
   </header>
-  {!project?<div className="connect">
-   <div className="hero"><FolderGit2/></div><h1>{cloud?'Explore Requests or Express':'Understand any codebase.'}</h1>
-   <p>{cloud?'Select a sample below, then click Connect. The first index may take a minute.':'Connect a public GitHub repository and explore its implementation with local AI.'}</p>
-   <form onSubmit={e=>{e.preventDefault();index()}}><Code2/><input aria-label="GitHub repository" placeholder="https://github.com/owner/repo" disabled={!!busy} value={url} onChange={e=>setUrl(e.target.value)}/><button disabled={!!busy||!url.trim()}>{busy?<><LoaderCircle className="spin"/>{busy==='warm'?'Warming':'Indexing'}</>:<>Connect<ArrowRight/></>}</button></form>
-   {!busy?<div className="examples"><span>Try</span>{(cloud?['psf/requests','expressjs/express']:['fastapi/fastapi','pallets/flask']).map(repo=><button key={repo} onClick={()=>setUrl('https://github.com/'+repo)}>{repo}<ArrowRight/></button>)}</div>:<div role="status" className="index-status"><div>{stage}{progress>0?' · '+progress+'%':''}</div><progress max={100} {...(progress>0?{value:progress}:{})}/></div>}
-   <div className="connect-note"><Cpu/> {cloud?'Cloud demo · Prompts and source excerpts go to Groq and Cohere. Use public data only.':'Runs locally with Ollama'}</div><a href="/demo.html">Explore the guided demo</a><div className="connect-controls">{modeSelect}{warmButton}</div>
-  </div>:<>
+  {!project?<><div className="connect">
+   <h1>Ask your <em>codebase.</em></h1>
+   <p id="repo-hint">{url.trim()&&!normalizeRepo(url)?"Use a GitHub URL or owner/repository.":cloud?'Choose Requests or Express below to explore the source.':'Paste a public GitHub link. Get answers with line references.'}</p>
+   <form onSubmit={e=>{e.preventDefault();index()}}><Code2/><input aria-label="GitHub repository" spellCheck={false} aria-describedby="repo-hint" autoCapitalize="none" autoCorrect="off" autoComplete="off" inputMode="url" placeholder="https://github.com/owner/repo" disabled={!!busy} value={url} onChange={e=>{setUrl(e.target.value);setError("")}}/><button disabled={!!busy||!normalizeRepo(url)}>{busy?<><LoaderCircle className="spin"/>{busy==='warm'?'Warming':'Indexing'}</>:<>Connect<ArrowRight/></>}</button></form>
+   {!busy?<div className="examples"><span>Try</span>{(cloud?['psf/requests','expressjs/express']:['fastapi/fastapi','psf/requests']).map(repo=><button key={repo} onClick={()=>{setUrl('https://github.com/'+repo);setError('')}}>{repo}</button>)}</div>:<div role="status" className="index-status"><div>{stage}{progress>0?' · '+progress+'%':''}</div><progress max={100} {...(progress>0?{value:progress}:{})}/></div>}
+  </div><div className="dock"><div className="connect-note"><Cpu/> {cloud?'Cloud demo · Prompts and source excerpts go to Groq and Cohere. Use public data only.':'Runs locally with Ollama'}</div><div className="connect-controls">{modeSelect}{warmButton}</div>
+  </div></>:<>
    <div ref={feed} className="feed" onScroll={e=>{const f=e.currentTarget;follow.current=f.scrollHeight-f.scrollTop-f.clientHeight<90}}>
     {!turns.length?<div className="welcome">
      <div className="hero"><Layers/></div><h1>Ask about {project.repository.split('/')[1]}</h1><p>{project.description||'Explore the indexed source code.'}</p>
